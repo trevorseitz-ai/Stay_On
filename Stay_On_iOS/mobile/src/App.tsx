@@ -71,6 +71,21 @@ const loadTopScores = (): ScoreEntry[] => {
   }
 };
 
+// Tidies the free-text feedback note before it is sent to PostHog. This only
+// cleans what real players type: the PostHog key is public, so anything that
+// reads these notes must still treat them as untrusted.
+const FEEDBACK_NOTE_MAX = 600;
+// Control characters (keeping tab and newline) and bidi overrides, which can
+// make text display differently from what it contains.
+const UNSAFE_NOTE_CHARS =
+  // eslint-disable-next-line no-control-regex
+  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F‪-‮⁦-⁩]/g;
+const cleanFeedbackNote = (raw: string) =>
+  Array.from(raw.replace(UNSAFE_NOTE_CHARS, "").trim())
+    .slice(0, FEEDBACK_NOTE_MAX)
+    .join("")
+    .trim();
+
 export default function Home() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [showFeedback, setShowFeedback] = useState(false);
@@ -193,7 +208,13 @@ export default function Home() {
 
   const sendFeedback = (event: FormEvent) => {
     event.preventDefault();
-    posthog.capture("feedback_submitted", { reason: feedbackReason });
+    const note = cleanFeedbackNote(feedbackNote);
+    posthog.capture("feedback_submitted", {
+      reason: feedbackReason,
+      distance_metres: lastDistance,
+      ...(note && { note }),
+    });
+    setFeedbackNote("");
     setFeedbackSent(true);
     setFeedbackOpen(false);
   };
