@@ -24,13 +24,13 @@ Steering is weighty but quick to reverse, and the two directions are deliberatel
 
 ## How it gets harder
 
-A new level starts every 300 m, and each level-up flashes a message on screen.
+A new difficulty level starts every 300 m in iOS 1.0.2. On Easy, the first transition flashes **FASTER** at 300 m. A 500 m target can be used as a score challenge; it is not a level transition.
 
 | Level | What changes | Message on screen |
 | --- | --- | --- |
 | 2 | Faster | FASTER |
 | 3 | Road narrows | ROAD NARROWER |
-| 4 and up | Faster and narrower, every level | FASTER • NARROWER |
+| 4 and up | Faster and narrower until their caps | FASTER • NARROWER |
 | 10 and up | Extra turns added | (no message) |
 
 - **Speed:** starts at about 20 m/s. It rises with distance and gets a bump at each level, up to a cap of about 42 m/s.
@@ -71,7 +71,7 @@ Everything is stored on the device; there is no account and no online leaderboar
 
 The iOS app earns from ads and a one-time Remove Ads purchase. The browser version (`Stay_On_iOS/source/`) is the same game with no ads and no purchases.
 
-- **Ads:** a banner at the top, plus a full-screen ad on every 2nd crash (when one has loaded). Ads only show if the consent check allows them.
+- **Ads (iOS):** eligible free players can see a top banner. The game attempts a full-screen ad after every second counted crash, only if one is ready. The crash counter persists across launches.
 - **Remove Ads:** a one-time purchase through RevenueCat that turns off both kinds of ad, with a Restore purchase option.
 - **PostHog events:** runs started and ended (distance, level, difficulty, new best), difficulty changes, mute changes, feedback, and purchase and restore results.
 
