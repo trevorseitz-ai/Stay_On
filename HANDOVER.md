@@ -227,11 +227,17 @@ The first week was very quiet. See also "Early numbers" under Earlier status for
 
 Both `Stay_On_iOS/mobile/src/App.tsx` and `Stay_On_iOS/source/app/page.tsx` contain near-duplicate implementations of the same canvas-based driving game (state machine: `ready → countdown → playing → crashed`). **When changing gameplay, audio, or ad logic, mirror the change in both files** unless it's native-only (ads/IAP are mobile-only, so those only touch `mobile/src/App.tsx`).
 
+## Shipped iOS gameplay and marketing facts
+
+- **Progression (1.0.2):** difficulty steps every 300 m. Easy flashes **FASTER** at the first step. Keep 500 m as a score target only.
+- **Ads (1.0.2):** eligible free players can see a top banner. The game attempts a full-screen ad after every second counted crash (counter persists across launches), only if one is ready. Remove Ads disables both formats.
+- For App Store copy, screenshots and short-form captions, use [the marketing copy guide](Marketing/GAMEPLAY_COPY.md). Verify against the shipped build whenever a mechanic or monetization claim changes.
+
 ## What's implemented (as of 2026-08-23)
 
 - **Soundtrack**: `Neon Drift Circuit.mp3` loops in the background (`public/audio/neon-drift-circuit.mp3` in both builds), starts on first touch (iOS autoplay requirement), toggled via a bottom-right speaker icon. Preference persists in `localStorage` (`stay-on-muted`).
-- **Banner ad** (AdMob): always shown on native launch, unless the player owns the ad-free entitlement. Real ad unit: `ca-app-pub-4738248194115302/4821502245`.
-- **Interstitial ad** (AdMob): shown after every 2nd crash (`INTERSTITIAL_RUN_INTERVAL = 2` in `App.tsx`), preloaded ahead of time so there's no load delay at the crash screen, skipped once ad-free is owned. Real approved ad unit: `ca-app-pub-4738248194115302/3809716597`.
+- **Banner ad** (AdMob): requested on native iOS when the player does not own Remove Ads and the consent/eligibility check permits requests. Display depends on ad availability. Real ad unit: `ca-app-pub-4738248194115302/4821502245`.
+- **Interstitial ad** (AdMob): attempted after every second counted crash (`INTERSTITIAL_RUN_INTERVAL = 2` in `App.tsx`), only if preloaded and the player has not unlocked Remove Ads; count persists across launches. Real approved ad unit: `ca-app-pub-4738248194115302/3809716597`.
 - **"Remove Ads" IAP** (RevenueCat, `@revenuecat/purchases-capacitor@13.6.1` / RevenueCat iOS SDK 5.90.2 since the 2026-09-25 Capacitor 8 upgrade — see "Capacitor 8 upgrade" below): one-time non-consumable purchase ($2.99), button + "Restore purchase" link on the crash screen. **Fully wired and verified working end-to-end** via sandbox purchase test on a real device (2026-08-23): real RevenueCat API key in place, Apple product `com.trevorseitz.stayon.removeads` created in App Store Connect and imported/attached to the `ad_free` entitlement in RevenueCat, package matched via `current?.lifetime` (RevenueCat auto-assigns lifetime packages the reserved identifier `$rc_lifetime` — don't try to match on a custom package name string).
   - The button label shows the localized store price when the offering loads (`REMOVE ADS · $2.99`, from the package's `product.priceString`), falling back to a plain `REMOVE ADS` label. Price is fetched once during `initPurchases` into the `adFreePrice` state.
   - As of 2026-08-29: package lookup goes through an `adFreePackage()` helper (`offering.lifetime ?? availablePackages[0] ?? null`) so a dashboard slot mismatch can't disable the button; `Purchases.setLogLevel` is set (DEBUG in dev, INFO in prod) so TestFlight offering failures are diagnosable in device logs.
